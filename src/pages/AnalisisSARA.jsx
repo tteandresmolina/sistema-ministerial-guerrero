@@ -24,39 +24,43 @@ const MOSTRAR_MAPA_CALOR = true;
 const TABS = [
   { key: 'mapa', label: 'Mapa y zonas', icon: MapPin },
   { key: 'panel', label: 'Panel de análisis', icon: BarChart3 },
+  { key: 'resumen', label: 'Resumen para mando', icon: FileText },
   { key: 'plan', label: 'Plan de acción', icon: ClipboardList },
   { key: 'cheers', label: 'Checklist CHEERS', icon: CheckSquare },
   { key: 'triangulo', label: 'Triángulo del problema', icon: Triangle },
 ]
   .concat([{ key: 'importar', label: 'Importar', icon: Upload }])
-  .filter((t) => MOSTRAR_MAPA_CALOR || (t.key !== 'mapa' && t.key !== 'panel' && t.key !== 'importar'));
+  .filter((t) => MOSTRAR_MAPA_CALOR || (t.key !== 'mapa' && t.key !== 'panel' && t.key !== 'resumen' && t.key !== 'importar'));
 
+// Ficha oficial: blanca, borde fino, esquinas de 8 px, 24 px de relleno, 16 px entre fichas
 const cardStyle = {
-  background: COLORS.white, borderRadius: 10, padding: 18,
-  boxShadow: '0 2px 8px rgba(0,0,0,0.07)', marginBottom: 14
+  background: COLORS.white, borderRadius: 8, padding: 24,
+  border: '1px solid #d9d9d9', marginBottom: 16
 };
+// Título de sección oficial: mayúsculas, navy, línea dorada debajo
+const tituloSeccion = { fontSize: 20, fontWeight: 700, letterSpacing: 0.5, color: COLORS.primary, textTransform: 'uppercase', paddingBottom: 8, borderBottom: '3px solid ' + COLORS.gold, marginBottom: 16 };
 const labelStyle = {
-  display: 'block', fontWeight: 700, fontSize: 15, color: COLORS.primary, marginBottom: 6
+  display: 'block', fontWeight: 700, fontSize: 16, color: COLORS.primary, marginBottom: 6
 };
 const inputStyle = {
   width: '100%', padding: '13px 14px', borderRadius: 7,
-  border: '2px solid #c7cfe0', fontSize: 16, boxSizing: 'border-box',
+  border: '2px solid #d9d9d9', fontSize: 16, boxSizing: 'border-box',
   outline: 'none', fontFamily: 'inherit', minHeight: 44
 };
 const selectStyle = { ...inputStyle, background: COLORS.white };
 const textareaStyle = { ...inputStyle, minHeight: 70, resize: 'vertical' };
 const btnPrimary = {
-  background: COLORS.gold, color: COLORS.white, border: 'none', borderRadius: 7,
+  background: COLORS.primary, color: COLORS.white, border: 'none', borderRadius: 6,
   padding: '14px 26px', fontWeight: 700, fontSize: 16, cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44
 };
 const btnSecondary = {
   ...btnPrimary, background: 'transparent', color: COLORS.primary,
-  border: `1.5px solid ${COLORS.primary}`
+  border: `2px solid ${COLORS.gold}`
 };
 const badge = (color) => ({
-  display: 'inline-block', padding: '3px 10px', borderRadius: 12,
-  fontSize: 13, fontWeight: 700, color: COLORS.white, background: color,
+  display: 'inline-block', padding: '4px 12px', borderRadius: 999,
+  fontSize: 16, fontWeight: 700, color: color === '#b69054' ? COLORS.primary : COLORS.white, background: color,
   textTransform: 'uppercase', letterSpacing: 0.5
 });
 
@@ -65,24 +69,24 @@ const badge = (color) => ({
 function BotonEliminar({ onConfirmar }) {
   const [confirmando, setConfirmando] = useState(false);
   const [eliminando, setEliminando] = useState(false);
-  const base = { padding: '8px 14px', borderRadius: 7, fontSize: 14, fontWeight: 700, cursor: 'pointer', minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6 };
+  const base = { padding: '10px 16px', borderRadius: 6, fontSize: 16, fontWeight: 700, cursor: 'pointer', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6 };
   if (!confirmando) {
     return (
       <button onClick={(e) => { e.stopPropagation(); setConfirmando(true); }}
         style={{ ...base, background: 'transparent', color: '#8b1e1e', border: '1.5px solid #8b1e1e' }}>
-        <Trash2 size={15} /> Eliminar
+        <Trash2 size={18} /> Eliminar
       </button>
     );
   }
   return (
-    <div onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#fbf1f1', border: '1.5px solid #8b1e1e', borderRadius: 8, padding: '6px 10px' }}>
-      <span style={{ fontSize: 14, fontWeight: 700, color: '#8b1e1e' }}>¿Eliminar este plan de acción? No se puede deshacer.</span>
+    <div onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#ffffff', border: '1.5px solid #8b1e1e', borderRadius: 8, padding: '6px 10px' }}>
+      <span style={{ fontSize: 16, fontWeight: 700, color: '#8b1e1e' }}>¿Eliminar este plan de acción? No se puede deshacer.</span>
       <button disabled={eliminando} onClick={async (e) => { e.stopPropagation(); setEliminando(true); const ok = await onConfirmar(); if (!ok) { setEliminando(false); setConfirmando(false); } }}
         style={{ ...base, background: '#8b1e1e', color: '#fff', border: 'none', opacity: eliminando ? 0.6 : 1 }}>
         {eliminando ? 'Eliminando…' : 'Sí, eliminar'}
       </button>
       <button disabled={eliminando} onClick={(e) => { e.stopPropagation(); setConfirmando(false); }}
-        style={{ ...base, background: 'transparent', color: '#374151', border: '1.5px solid #c7cfe0' }}>
+        style={{ ...base, background: 'transparent', color: '#1a1a1a', border: '1.5px solid #d9d9d9' }}>
         Cancelar
       </button>
     </div>
@@ -103,8 +107,8 @@ function FaseScanning({ p, onGuardar }) {
     });
 
     return (
-      <div style={{ ...cardStyle, borderLeft: '4px solid #3b82f6' }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#3b82f6', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ ...cardStyle, borderLeft: '4px solid #b69054' }}>
+        <div style={{ ...tituloSeccion, display: 'flex', alignItems: 'center', gap: 8 }}>
           <Search size={18} /> Paso 1: Identificar el problema (Scanning)
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -177,8 +181,8 @@ function FaseAnalysis({ p, onGuardar }) {
     });
 
     return (
-      <div style={{ ...cardStyle, borderLeft: '4px solid #8b5cf6' }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#8b5cf6', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ ...cardStyle, borderLeft: '4px solid #b69054' }}>
+        <div style={{ ...tituloSeccion, display: 'flex', alignItems: 'center', gap: 8 }}>
           <BarChart3 size={18} /> Paso 2: Analizar causas y factores (Analysis)
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -220,7 +224,7 @@ function FaseAnalysis({ p, onGuardar }) {
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-          <button style={{ ...btnPrimary, background: '#8b5cf6' }} onClick={() => onGuardar(form)}>
+          <button style={{ ...btnPrimary, background: '#8b1e1e' }} onClick={() => onGuardar(form)}>
             <FileText size={14} /> Guardar paso 2
           </button>
         </div>
@@ -237,8 +241,8 @@ function FaseResponse({ p, onGuardar }) {
     });
 
     return (
-      <div style={{ ...cardStyle, borderLeft: '4px solid #f59e0b' }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#f59e0b', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ ...cardStyle, borderLeft: '4px solid #b69054' }}>
+        <div style={{ ...tituloSeccion, display: 'flex', alignItems: 'center', gap: 8 }}>
           <Zap size={18} /> Paso 3: Responder con una estrategia (Response)
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
@@ -259,7 +263,7 @@ function FaseResponse({ p, onGuardar }) {
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-          <button style={{ ...btnPrimary, background: '#f59e0b' }} onClick={() => onGuardar(form)}>
+          <button style={{ ...btnPrimary, background: '#8b1e1e' }} onClick={() => onGuardar(form)}>
             <FileText size={14} /> Guardar paso 3
           </button>
         </div>
@@ -277,8 +281,8 @@ function FaseAssessment({ p, onGuardar }) {
     });
 
     return (
-      <div style={{ ...cardStyle, borderLeft: '4px solid #10b981' }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: '#10b981', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ ...cardStyle, borderLeft: '4px solid #b69054' }}>
+        <div style={{ ...tituloSeccion, display: 'flex', alignItems: 'center', gap: 8 }}>
           <CheckCircle size={18} /> Paso 4: Evaluar resultados (Assessment)
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
@@ -307,7 +311,7 @@ function FaseAssessment({ p, onGuardar }) {
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 14 }}>
-          <button style={{ ...btnPrimary, background: '#10b981' }} onClick={() => onGuardar(form)}>
+          <button style={{ ...btnPrimary, background: '#001a4d' }} onClick={() => onGuardar(form)}>
             <FileText size={14} /> Guardar paso 4
           </button>
         </div>
@@ -321,8 +325,13 @@ export default function AnalisisSARA({ user }) {
     proyectos, loading, error, setError,
     filtroFase, setFiltroFase, filtroPrioridad, setFiltroPrioridad,
     fetchProyectos, crearProyecto, actualizarProyecto, eliminarProyecto, avanzarFase,
-    FASES, getPrioridadColor, getFaseInfo, getProgreso, formatFecha
+    FASES: FASES_HOOK, getPrioridadColor: getPrioridadColorHook, getFaseInfo: getFaseInfoHook, getProgreso, formatFecha
   } = hook;
+  // Solo cambia el color mostrado: se usan los tres colores institucionales (DESIGN.md)
+  const COLOR_FASE = { scanning: '#001a4d', analysis: '#b69054', response: '#8b1e1e', assessment: '#001a4d', cerrado: '#1a1a1a' };
+  const FASES = FASES_HOOK.map((f) => ({ ...f, color: COLOR_FASE[f.key] || '#1a1a1a' }));
+  const getFaseInfo = (fase) => FASES.find((f) => f.key === fase) || FASES[0];
+  const getPrioridadColor = (p) => ({ baja: '#1a1a1a', media: '#001a4d', alta: '#b69054', critica: '#8b1e1e' }[p] || '#1a1a1a');
 
   const [vista, setVista] = useState('listado');
   const [proyectoActivo, setProyectoActivo] = useState(null);
@@ -415,9 +424,9 @@ export default function AnalisisSARA({ user }) {
             <div key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: '50%', display: 'flex',
-                alignItems: 'center', justifyContent: 'center', fontSize: 14,
-                background: completada ? f.color : esActual ? f.color + '22' : '#e5e7eb',
-                color: completada ? COLORS.white : esActual ? f.color : '#9ca3af',
+                alignItems: 'center', justifyContent: 'center', fontSize: 16,
+                background: completada ? f.color : esActual ? f.color + '22' : '#d9d9d9',
+                color: completada ? COLORS.white : esActual ? f.color : '#1a1a1a',
                 border: esActual ? `2px solid ${f.color}` : '2px solid transparent',
                 fontWeight: 800
               }}>
@@ -426,13 +435,13 @@ export default function AnalisisSARA({ user }) {
               {i < 3 && (
                 <div style={{
                   width: 20, height: 2,
-                  background: completada ? f.color : '#e5e7eb'
+                  background: completada ? f.color : '#d9d9d9'
                 }} />
               )}
             </div>
           );
         })}
-        <span style={{ fontSize: 13, color: '#6b7280', marginLeft: 6 }}>{progreso}%</span>
+        <span style={{ fontSize: 16, color: '#1a1a1a', marginLeft: 6 }}>{progreso}%</span>
       </div>
     );
   };
@@ -448,7 +457,7 @@ export default function AnalisisSARA({ user }) {
             <Target size={22} color={COLORS.gold} />
             Plan de acción
           </h2>
-          <div style={{ fontSize: 14, color: '#6b7280' }}>
+          <div style={{ fontSize: 16, color: '#1a1a1a' }}>
             Método SARA · Identificar → Analizar → Responder → Evaluar
           </div>
         </div>
@@ -478,8 +487,8 @@ export default function AnalisisSARA({ user }) {
             <option value="baja">Baja</option>
           </select>
         </div>
-        <button style={{ ...btnSecondary, padding: '9px 16px' }} onClick={fetchProyectos}>
-          <RefreshCw size={14} /> Buscar
+        <button style={btnSecondary} onClick={fetchProyectos}>
+          <RefreshCw size={18} /> Buscar
         </button>
       </div>
 
@@ -492,7 +501,7 @@ export default function AnalisisSARA({ user }) {
               onClick={() => setFiltroFase(filtroFase === f.key ? 'todos' : f.key)}>
               <div style={{ fontSize: 20, marginBottom: 2 }}>{f.icon}</div>
               <div style={{ fontSize: 20, fontWeight: 900, color: f.color }}>{count}</div>
-              <div style={{ fontSize: 13, color: '#6b7280', fontWeight: 600 }}>{f.label}</div>
+              <div style={{ fontSize: 16, color: '#1a1a1a', fontWeight: 600 }}>{f.label}</div>
             </div>
           );
         })}
@@ -500,7 +509,7 @@ export default function AnalisisSARA({ user }) {
 
       {/* Lista */}
       {proyectos.length === 0 ? (
-        <div style={{ ...cardStyle, textAlign: 'center', padding: 40, color: '#9ca3af' }}>
+        <div style={{ ...cardStyle, textAlign: 'center', padding: 40, color: '#1a1a1a' }}>
           <Target size={40} style={{ marginBottom: 10, opacity: 0.4 }} />
           <div style={{ fontSize: 16 }}>Aún no hay planes de acción. Crea uno desde una zona del mapa o con el botón "Nuevo plan de acción".</div>
         </div>
@@ -515,20 +524,20 @@ export default function AnalisisSARA({ user }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6, flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 800, fontSize: 15, color: COLORS.primary }}>{p.titulo}</span>
+                    <span style={{ fontWeight: 800, fontSize: 16, color: COLORS.primary }}>{p.titulo}</span>
                     <span style={badge(faseInfo.color)}>{faseInfo.icon} {faseInfo.label}</span>
                     <span style={badge(getPrioridadColor(p.prioridad))}>{p.prioridad}</span>
                   </div>
-                  <div style={{ fontSize: 14, color: '#374151', marginBottom: 4 }}>
+                  <div style={{ fontSize: 16, color: '#1a1a1a', marginBottom: 4 }}>
                     <strong>Delito:</strong> {p.categoria_delito}
                     {p.zona_geografica && <> · <strong>Zona:</strong> {p.zona_geografica}</>}
                   </div>
-                  {p.descripcion && <div style={{ fontSize: 14, color: '#6b7280' }}>{p.descripcion.substring(0, 100)}{p.descripcion.length > 100 ? '...' : ''}</div>}
+                  {p.descripcion && <div style={{ fontSize: 16, color: '#1a1a1a' }}>{p.descripcion.substring(0, 100)}{p.descripcion.length > 100 ? '...' : ''}</div>}
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   {renderProgreso(p)}
-                  <div style={{ fontSize: 13, color: '#9ca3af', marginTop: 6 }}>{formatFecha(p.created_at)}</div>
-                  <div style={{ fontSize: 13, color: '#6b7280' }}>{p.nombre_creador}</div>
+                  <div style={{ fontSize: 16, color: '#1a1a1a', marginTop: 6 }}>{formatFecha(p.created_at)}</div>
+                  <div style={{ fontSize: 16, color: '#1a1a1a' }}>{p.nombre_creador}</div>
                   {puedeEliminar && <div style={{ marginTop: 8 }}><BotonEliminar onConfirmar={() => handleEliminar(p)} /></div>}
                 </div>
               </div>
@@ -545,10 +554,10 @@ export default function AnalisisSARA({ user }) {
   const renderFormNuevo = () => (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-        <button style={{ ...btnSecondary, padding: '6px 12px' }} onClick={() => setVista('listado')}>
-          <ChevronLeft size={16} /> Volver
+        <button style={btnSecondary} onClick={() => setVista('listado')}>
+          <ChevronLeft size={18} /> Volver
         </button>
-        <h3 id="sara-form-nuevo" style={{ margin: 0, color: COLORS.primary }}>Nuevo plan de acción</h3>
+        <h3 id="sara-form-nuevo" style={{ ...tituloSeccion, margin: 0, flex: 1 }}>Nuevo plan de acción</h3>
       </div>
 
       <div style={cardStyle}>
@@ -610,8 +619,8 @@ export default function AnalisisSARA({ user }) {
     return (
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-          <button style={{ ...btnSecondary, padding: '6px 12px' }} onClick={() => { setVista('listado'); setProyectoActivo(null); }}>
-            <ChevronLeft size={16} /> Volver
+          <button style={btnSecondary} onClick={() => { setVista('listado'); setProyectoActivo(null); }}>
+            <ChevronLeft size={18} /> Volver
           </button>
           <div style={{ flex: 1 }}>
             <span style={{ fontWeight: 800, fontSize: 16, color: COLORS.primary }}>{p.titulo}</span>
@@ -634,25 +643,25 @@ export default function AnalisisSARA({ user }) {
                       width: 44, height: 44, borderRadius: '50%', margin: '0 auto 6px',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: 18, fontWeight: 800,
-                      background: completada ? f.color : esActual ? f.color + '15' : '#f3f4f6',
-                      color: completada ? COLORS.white : esActual ? f.color : '#d1d5db',
+                      background: completada ? f.color : esActual ? f.color + '15' : '#f5f5f5',
+                      color: completada ? COLORS.white : esActual ? f.color : '#d9d9d9',
                       border: esActual ? `3px solid ${f.color}` : '3px solid transparent',
                       transition: 'all 0.3s'
                     }}>
                       {completada ? '✓' : f.icon}
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: esActual ? 800 : 500, color: esActual ? f.color : completada ? f.color : '#9ca3af' }}>
+                    <div style={{ fontSize: 16, fontWeight: esActual ? 800 : 500, color: esActual ? f.color : completada ? f.color : '#1a1a1a' }}>
                       {f.label}
                     </div>
-                    <div style={{ fontSize: 12, color: '#9ca3af' }}>{f.desc}</div>
+                    <div style={{ fontSize: 16, color: '#1a1a1a' }}>{f.desc}</div>
                     {p[`${f.key}_fecha_completado`] && (
-                      <div style={{ fontSize: 9, color: '#6b7280', marginTop: 2 }}>
+                      <div style={{ fontSize: 16, color: '#1a1a1a', marginTop: 2 }}>
                         {formatFecha(p[`${f.key}_fecha_completado`])}
                       </div>
                     )}
                   </div>
                   {i < 3 && (
-                    <div style={{ flex: 1, height: 3, background: completada ? f.color : '#e5e7eb', margin: '0 6px', borderRadius: 2, alignSelf: 'center', marginBottom: 30 }} />
+                    <div style={{ flex: 1, height: 3, background: completada ? f.color : '#d9d9d9', margin: '0 6px', borderRadius: 2, alignSelf: 'center', marginBottom: 30 }} />
                   )}
                 </React.Fragment>
               );
@@ -670,10 +679,10 @@ export default function AnalisisSARA({ user }) {
         {/* Botón avanzar fase */}
         {p.fase_actual !== 'cerrado' && (
           <div style={{ ...cardStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 15, color: '#6b7280' }}>
+            <span style={{ fontSize: 16, color: '#1a1a1a' }}>
               Cuando completes esta fase, avanza a la siguiente
             </span>
-            <button style={{ ...btnPrimary, background: faseInfo.color }} onClick={handleAvanzar}>
+            <button style={{ ...btnPrimary, background: faseInfo.color, color: faseInfo.color === '#b69054' ? '#001a4d' : '#ffffff' }} onClick={handleAvanzar}>
               Avanzar a {FASES[FASES.findIndex(f => f.key === p.fase_actual) + 1]?.label || 'Cerrar'} <ArrowRight size={15} />
             </button>
           </div>
@@ -692,10 +701,10 @@ export default function AnalisisSARA({ user }) {
 
   // === CERRADO ===
   const renderCerrado = (p) => (
-    <div style={{ ...cardStyle, background: '#f9fafb', textAlign: 'center', padding: 30 }}>
-      <CheckCircle size={40} color="#10b981" style={{ marginBottom: 10 }} />
+    <div style={{ ...cardStyle, background: '#f5f5f5', textAlign: 'center', padding: 30 }}>
+      <CheckCircle size={40} color="#001a4d" style={{ marginBottom: 10 }} />
       <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.primary, marginBottom: 6 }}>Plan de acción completado</div>
-      <div style={{ fontSize: 15, color: '#6b7280' }}>
+      <div style={{ fontSize: 16, color: '#1a1a1a' }}>
         Los 4 pasos fueron completados. {p.assessment_requiere_nuevo_ciclo ? 'Se recomienda iniciar un nuevo plan de acción.' : 'Revisa la evaluación para confirmar si el problema se resolvió.'}
       </div>
     </div>
@@ -707,40 +716,40 @@ export default function AnalisisSARA({ user }) {
   return (
     <div style={{ padding: '10px 0' }}>
       {error && (
-        <div style={{ ...cardStyle, background: '#fef2f2', borderLeft: '4px solid #ef4444', display: 'flex', justifyContent: 'space-between' }}>
-          <span style={{ color: '#dc2626', fontSize: 15 }}>{error}</span>
-          <button onClick={() => setError(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626' }}>✕</button>
+        <div style={{ ...cardStyle, background: '#ffffff', borderLeft: '4px solid #b69054', display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ color: '#8b1e1e', fontSize: 16 }}>{error}</span>
+          <button onClick={() => setError(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#8b1e1e', fontSize: 20, fontWeight: 700, minHeight: 44, minWidth: 44 }}>✕</button>
         </div>
       )}
 
 {/* Encabezado de la sección */}
       <div style={{ marginBottom: 12 }}>
-        <h2 style={{ margin: '0 0 4px', color: COLORS.primary, fontSize: 22, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Target size={22} color={COLORS.gold} /> Análisis Criminal
+        <h2 style={{ ...tituloSeccion, fontSize: 28, margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Target size={28} color={COLORS.gold} /> Análisis Criminal
         </h2>
-        <div style={{ fontSize: 15, color: '#6b7280' }}>Dónde y cuándo ocurre el delito, y qué hacemos al respecto.</div>
+        <div style={{ fontSize: 18, fontWeight: 600, color: '#1a1a1a' }}>Dónde y cuándo ocurre el delito, y qué hacemos al respecto.</div>
         {/* Alcance de lo que ve cada persona: lo decide la base de datos, aquí solo se le explica */}
         {(user?.rol === 'coordinador' || user?.rol === 'agente') && (
-          <div style={{ marginTop: 8, fontSize: 16, fontWeight: 600, color: user?.zona ? '#001a4d' : '#7a4b00', background: user?.zona ? '#eef1f6' : '#fff8e1', border: '1px solid ' + (user?.zona ? '#c9d1e0' : '#f0d58a'), borderRadius: 8, padding: '8px 12px', display: 'inline-block' }}>
+          <div style={{ marginTop: 8, fontSize: 16, fontWeight: 600, color: user?.zona ? '#001a4d' : '#001a4d', background: user?.zona ? '#f5f5f5' : '#f5ede0', border: '1px solid ' + (user?.zona ? '#d9d9d9' : '#b69054'), borderRadius: 8, padding: '8px 12px', display: 'inline-block' }}>
             {user?.zona
               ? 'Estás viendo tu coordinación de zona: ' + user.zona
               : 'Tu cuenta no tiene coordinación de zona asignada, por eso no verás casos. Pide a la Subcoordinación Administrativa que la registre.'}
           </div>
         )}
         {user?.rol === 'regional' && (
-          <div style={{ marginTop: 8, fontSize: 16, fontWeight: 600, color: '#001a4d', background: '#eef1f6', border: '1px solid #c9d1e0', borderRadius: 8, padding: '8px 12px', display: 'inline-block' }}>
+          <div style={{ marginTop: 8, fontSize: 16, fontWeight: 600, color: '#001a4d', background: '#f5f5f5', border: '1px solid #d9d9d9', borderRadius: 8, padding: '8px 12px', display: 'inline-block' }}>
             Vista regional: todas las coordinaciones de {user?.region || 'tu región'}, en conjunto
           </div>
         )}
       </div>
 
       {/* Botones de sección con el mismo estilo que Detenidos y Víctimas y Testigos */}
-      <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
+      <div role="tablist" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
         {TABS.filter((t) => t.key !== 'importar' || user?.rol === 'mando').map((t) => {
           const Icono = t.icon; const activa = tab === t.key;
           return (
             <button key={t.key} role="tab" aria-selected={activa} onClick={() => abrirTab(t.key)}
-              style={{ padding: '10px 20px', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, border: activa ? '2px solid #b69054' : '1px solid #e8ecf1', background: activa ? '#f5ede0' : '#ffffff', color: activa ? '#001a4d' : '#666666', fontSize: 16, fontWeight: 700 }}>
+              style={{ padding: '10px 20px', borderRadius: 8, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, border: activa ? '2px solid #b69054' : '1px solid #d9d9d9', background: activa ? '#f5ede0' : '#ffffff', color: '#001a4d', fontSize: 16, fontWeight: 700 }}>
               <Icono size={18} /> {t.label}
             </button>
           );
@@ -749,14 +758,16 @@ export default function AnalisisSARA({ user }) {
 
       {/* Mapa y panel comparten datos y filtros: se mantienen montados y solo cambia lo que se ve */}
       {MOSTRAR_MAPA_CALOR && visitadas.mapa && (
-        <div style={{ display: tab === 'mapa' || tab === 'panel' || tab === 'importar' ? 'block' : 'none' }}>
+        <div style={{ display: tab === 'mapa' || tab === 'panel' || tab === 'resumen' || tab === 'importar' ? 'block' : 'none' }}>
           {tab === 'importar'
             ? <NotaUso objetivo="Alimentar el mapa con los homicidios dolosos: el Excel del regional (histórico) o la tarjeta informativa (tiempo real)." uso="Importar Excel: sube el mes completo. Pegar tarjeta informativa: pega el texto, revisa y guarda. Si falta un punto, corrígelo en Revisar ubicaciones." />
-            : tab === 'panel'
+            : tab === 'resumen'
+              ? <NotaUso objetivo="Dar al mando el panorama del mes en una sola pantalla." uso="Cada bloque dice qué muestra. La hoja de una página se imprime o se guarda como PDF." />
+              : tab === 'panel'
               ? <NotaUso objetivo="Comparar qué municipios, colonias y delitos tienen más incidencia." uso="Usa los mismos filtros del mapa; las gráficas cambian al instante." />
               : <NotaUso objetivo="Ver dónde se concentran los homicidios y qué zonas requieren atención prioritaria." uso="Elige fechas o delito en los filtros y presiona una zona para verla en el mapa." />}
           <ErrorPestana>
-            <MapaCalor user={user} seccion={tab === 'panel' ? 'panel' : tab === 'mapa' ? 'mapa' : tab === 'importar' ? 'importar' : 'oculto'} onIniciarProyecto={handleIniciarDesdeCheers} onImportar={() => abrirTab('importar')} />
+            <MapaCalor user={user} seccion={tab === 'panel' ? 'panel' : tab === 'resumen' ? 'resumen' : tab === 'mapa' ? 'mapa' : tab === 'importar' ? 'importar' : 'oculto'} onIniciarProyecto={handleIniciarDesdeCheers} onImportar={() => abrirTab('importar')} />
           </ErrorPestana>
         </div>
       )}
@@ -782,7 +793,7 @@ export default function AnalisisSARA({ user }) {
       )}
 
       {loading && (
-        <div style={{ textAlign: 'center', padding: 20, color: '#9ca3af' }}>
+        <div style={{ textAlign: 'center', padding: 20, color: '#1a1a1a' }}>
           <RefreshCw size={20} style={{ animation: 'spin 1s linear infinite' }} />
           <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
         </div>

@@ -3,7 +3,7 @@
 // Reemplaza a los dos campos de fecha sueltos: se elige con un clic, sin teclear fechas.
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const C = { navy: '#001a4d', gold: '#b69054', lightGold: '#f5ede0', gray: '#5a6478' };
+const C = { navy: '#001a4d', gold: '#b69054', lightGold: '#f5ede0', gray: '#1a1a1a' };
 
 const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const ultimoDia = (anio, mes1a12) => new Date(anio, mes1a12, 0).getDate();
@@ -33,12 +33,12 @@ export function textoPeriodo(desde, hasta) {
 }
 
 const chip = (activo) => ({
-  padding: '9px 16px', borderRadius: 8, fontSize: 16, fontWeight: 700, cursor: 'pointer', minHeight: 42,
-  border: activo ? '2px solid ' + C.gold : '1.5px solid #c7cfe0',
+  padding: '9px 16px', borderRadius: 6, fontSize: 16, fontWeight: 700, cursor: 'pointer', minHeight: 44,
+  border: activo ? '2px solid ' + C.gold : '1.5px solid #d9d9d9',
   background: activo ? C.lightGold : '#ffffff', color: activo ? C.navy : C.gray,
 });
-const etiqueta = { fontSize: 15, fontWeight: 700, color: C.gray, marginBottom: 6 };
-const campo = { padding: '10px 12px', border: '2px solid #e8ecf1', borderRadius: 7, fontSize: 16, minHeight: 44, boxSizing: 'border-box', fontFamily: 'inherit' };
+const etiqueta = { fontSize: 16, fontWeight: 700, color: C.gray, marginBottom: 6 };
+const campo = { padding: '10px 12px', border: '2px solid #d9d9d9', borderRadius: 7, fontSize: 16, minHeight: 44, boxSizing: 'border-box', fontFamily: 'inherit' };
 
 // meses: [{ clave: '2026-09', n: 20 }]  (solo los meses que tienen casos)
 export default function SelectorPeriodo({ desde, hasta, onCambiar, meses }) {
