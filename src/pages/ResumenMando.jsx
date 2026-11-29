@@ -1,27 +1,31 @@
 // src/pages/ResumenMando.jsx
 // Resumen para mando: una sola pantalla, letra grande, cada bloque con una frase que dice qué muestra.
 // No calcula nada: recibe todo de MapaCalor (mismas cifras que el panel de análisis).
+// Diseño según DESIGN.md: navy #001a4d, dorado #b69054, guinda #8b1e1e; fichas blancas con borde fino.
 
 import React from 'react';
+import { FileText } from 'lucide-react';
 
-var G = '#7b1e3a';      // guinda
-var D = '#b6905a';
-var GF = '#8a4455';     // guinda suave para rellenos grandes (menos intenso a la vista)      // dorado
-var TXT = '#1f2430';
-var SUAVE = '#4b5563';
+var G = '#8b1e1e';      // guinda
+var D = '#b69054';      // dorado
+var N = '#001a4d';      // navy
+var TXT = '#1a1a1a';
+var BORDE = '#d9d9d9';
 
-var caja = function(fondo) {
-  return { background: fondo, borderRadius: 12, borderTop: '5px solid ' + D, padding: '18px 20px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' };
+// Ficha: blanca, borde fino, esquinas de 8 px, 24 px de relleno
+var caja = function() {
+  return { background: '#ffffff', border: '1px solid ' + BORDE, borderRadius: 8, padding: 24 };
 };
-var tituloBloque = { fontSize: 15, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: G, marginBottom: 4 };
-var explica = { fontSize: 17, color: SUAVE, lineHeight: 1.5, marginBottom: 12 };
+// Título de sección: mayúsculas, navy, línea dorada debajo
+var tituloBloque = { fontSize: 20, fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase', color: N, paddingBottom: 8, borderBottom: '3px solid ' + D, marginBottom: 16 };
+var explica = { fontSize: 18, fontWeight: 600, color: TXT, lineHeight: 1.5, marginBottom: 16 };
 
 function Cifra({ n, etiqueta, color, nota }) {
   return (
     <div style={{ flex: '1 1 150px', textAlign: 'center', padding: '6px 4px' }}>
-      <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.05, color: color }}>{n}</div>
+      <div style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.05, color: color }}>{n}</div>
       <div style={{ fontSize: 18, fontWeight: 700, color: TXT }}>{etiqueta}</div>
-      {nota && <div style={{ fontSize: 15, color: SUAVE, marginTop: 2 }}>{nota}</div>}
+      {nota && <div style={{ fontSize: 16, fontWeight: 600, color: TXT, marginTop: 2 }}>{nota}</div>}
     </div>
   );
 }
@@ -32,12 +36,12 @@ function Barras({ items, total, color }) {
     <div>
       {items.map(function(x) {
         return (
-          <div key={x[0]} style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '7px 0' }}>
+          <div key={x[0]} style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0' }}>
             <div style={{ width: 150, fontSize: 18, fontWeight: 700, color: TXT }}>{x[0]}</div>
-            <div style={{ flex: 1, background: '#ffffff99', borderRadius: 6, height: 26 }}>
+            <div style={{ flex: 1, background: '#f5f5f5', borderRadius: 6, height: 26 }}>
               <div style={{ width: Math.max(4, Math.round(x[1] / max * 100)) + '%', background: color, height: 26, borderRadius: 6 }} />
             </div>
-            <div style={{ width: 86, fontSize: 18, fontWeight: 800, color: TXT, textAlign: 'right' }}>
+            <div style={{ width: 96, fontSize: 18, fontWeight: 700, color: TXT, textAlign: 'right' }}>
               {x[1]}{total ? ' · ' + Math.round(x[1] / total * 100) + '%' : ''}
             </div>
           </div>
@@ -56,13 +60,13 @@ export default function ResumenMando(p) {
 
   return (
     <div style={{ fontFamily: 'Arial, Helvetica, sans-serif', color: TXT }}>
-      <div style={{ background: GF, color: '#fff', borderRadius: 12, borderBottom: '5px solid ' + D, padding: '16px 22px', marginBottom: 14 }}>
-        <div style={{ fontSize: 14, letterSpacing: 1, color: '#ecd9a4' }}>FISCALÍA GENERAL DEL ESTADO DE GUERRERO · REGIÓN ACAPULCO</div>
-        <div style={{ fontSize: 30, fontWeight: 800 }}>Homicidios · {p.nombreMes}{p.parcial ? ' (' + cortes + ')' : ''}</div>
+      <div style={{ background: N, color: '#fff', borderRadius: 8, borderBottom: '4px solid ' + D, padding: 24, marginBottom: 16 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 1, color: D }}>FISCALÍA GENERAL DEL ESTADO DE GUERRERO · REGIÓN ACAPULCO</div>
+        <div style={{ fontSize: 30, fontWeight: 700 }}>Homicidios · {p.nombreMes}{p.parcial ? ' (' + cortes + ')' : ''}</div>
       </div>
 
       {/* 1. El mes */}
-      <div style={caja('#fbf3d9')}>
+      <div style={caja()}>
         <div style={tituloBloque}>Lo que va del mes</div>
         <div style={explica}>
           <strong>Dolosos</strong>: homicidios con intención. <strong>Culposos</strong>: por accidente, casi todos de tránsito.
@@ -70,8 +74,8 @@ export default function ResumenMando(p) {
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Cifra n={p.dolosos} etiqueta="Homicidios dolosos" color={G} />
-          <Cifra n={p.culposos} etiqueta="Homicidios culposos" color="#5a4a1e" />
-          <Cifra n={p.nc} etiqueta="No constitutivas" color="#6b7280" />
+          <Cifra n={p.culposos} etiqueta="Homicidios culposos" color={N} />
+          <Cifra n={p.nc} etiqueta="No constitutivas" color={TXT} />
         </div>
         {ritmoTxt && (
           <div style={{ marginTop: 10, fontSize: 19, lineHeight: 1.5 }}>
@@ -82,26 +86,26 @@ export default function ResumenMando(p) {
       </div>
 
       {/* 2. Dónde y cómo */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 14, marginTop: 14 }}>
-        <div style={caja('#efe9d9')}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16, marginTop: 16 }}>
+        <div style={caja()}>
           <div style={tituloBloque}>Dónde</div>
           <div style={explica}>Homicidios dolosos de {p.nombreMes.split(' ')[0].toLowerCase()} por sector.</div>
           {p.sectores && p.sectores.length > 0
-            ? <Barras items={p.sectores} color="#9a5568" />
+            ? <Barras items={p.sectores} color={G} />
             : <div style={{ fontSize: 18 }}>Sin casos en el mes.</div>}
         </div>
-        <div style={caja('#f6e4e8')}>
+        <div style={caja()}>
           <div style={tituloBloque}>Cómo</div>
           <div style={explica}>Con qué se cometieron los homicidios dolosos del mes.</div>
           {p.medios && p.medios.length > 0
-            ? <Barras items={p.medios} total={p.dolosos} color="#9a5568" />
+            ? <Barras items={p.medios} total={p.dolosos} color={G} />
             : <div style={{ fontSize: 18 }}>Sin casos en el mes.</div>}
         </div>
       </div>
 
       {/* 3. Proyección */}
       {(p.grafica || proy || sig.length > 0) && (
-      <div style={{ ...caja('#efe9d9'), marginTop: 14 }}>
+      <div style={{ ...caja(), marginTop: 16 }}>
         <div style={tituloBloque}>Qué se espera</div>
         <div style={explica}>
           Cuántos homicidios dolosos se esperan en los próximos meses, según el comportamiento de los meses anteriores.
@@ -126,15 +130,15 @@ export default function ResumenMando(p) {
       </div>
       )}
 
-      <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ fontSize: 15, color: '#6b7280' }}>Cifras con base en lo capturado por los sectores. Los casos con carpeta pendiente se cuentan; los que no tuvieron diligencias, no.</div>
+      <div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ fontSize: 16, fontWeight: 600, color: TXT }}>Cifras con base en lo capturado por los sectores. Los casos con carpeta pendiente se cuentan; los que no tuvieron diligencias, no.</div>
         {p.onCorte && (
-          <button onClick={p.onCorte} style={{ background: GF, border: '2px solid ' + GF, color: '#fff', borderRadius: 8, padding: '12px 24px', fontSize: 18, fontWeight: 800, cursor: 'pointer', minHeight: 48 }}>
-            Hoja de una página (PDF)
+          <button onClick={p.onCorte} style={{ background: N, border: '2px solid ' + N, color: '#fff', borderRadius: 6, padding: '12px 24px', fontSize: 18, fontWeight: 700, cursor: 'pointer', minHeight: 48, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <FileText size={20} /> Hoja de una página (PDF)
           </button>
         )}
       </div>
-      <div style={{ marginTop: 8, textAlign: 'right', fontSize: 12, color: '#9a9484' }}>{p.version}</div>
+      <div style={{ marginTop: 8, textAlign: 'right', fontSize: 16, color: TXT }}>{p.version}</div>
     </div>
   );
 }

@@ -10,8 +10,8 @@ import NotaUso from './NotaUso';
 
 const C = {
   darkBlue: '#001a4d', gold: '#b69054', lightGold: '#f5ede0',
-  white: '#ffffff', bg: '#f4f6fb', gray: '#666666', lightGray: '#e8ecf1',
-  green: '#28a745', red: '#dc3545', orange: '#fd7e14',
+  white: '#ffffff', bg: '#f5f5f5', gray: '#1a1a1a', lightGray: '#d9d9d9',
+  green: '#001a4d', red: '#8b1e1e', orange: '#b69054',
 };
 
 const CRITERIOS = [
@@ -28,7 +28,7 @@ const CRITERIOS = [
       'Marchas, bloqueos o protestas relacionadas',
       'Denuncias en redes sociales',
     ],
-    color: '#1565c0',
+    color: '#001a4d',
   },
   {
     key: 'harm',
@@ -43,7 +43,7 @@ const CRITERIOS = [
       'Desplazamiento forzado de familias',
       'Afectación a la economía local',
     ],
-    color: '#c62828',
+    color: '#8b1e1e',
   },
   {
     key: 'expectation',
@@ -58,7 +58,7 @@ const CRITERIOS = [
       'Hay coordinación pendiente con otras instituciones',
       'Se han comprometido recursos o metas institucionales',
     ],
-    color: '#6a1b9a',
+    color: '#8b1e1e',
   },
   {
     key: 'events',
@@ -73,7 +73,7 @@ const CRITERIOS = [
       'Expedientes policiales abiertos con el mismo patrón',
       'Datos del Dashboard Operativo confirman tendencia',
     ],
-    color: '#e65100',
+    color: '#8b1e1e',
   },
   {
     key: 'recurring',
@@ -88,7 +88,7 @@ const CRITERIOS = [
       'Las detenciones previas no han frenado el problema',
       'Se detecta el mismo modus operandi repetido',
     ],
-    color: '#00695c',
+    color: '#001a4d',
   },
   {
     key: 'similar',
@@ -103,24 +103,24 @@ const CRITERIOS = [
       'Se pueden replicar estrategias probadas',
       'Hay lecciones aprendidas documentadas',
     ],
-    color: '#37474f',
+    color: '#1a1a1a',
   },
 ];
 
 const NIVELES = [
   { valor: 0, label: 'No evaluado', color: C.lightGray },
-  { valor: 1, label: 'No aplica', color: '#90a4ae' },
-  { valor: 2, label: 'Bajo', color: '#ffb74d' },
-  { valor: 3, label: 'Medio', color: '#ff9800' },
-  { valor: 4, label: 'Alto', color: '#f44336' },
-  { valor: 5, label: 'Crítico', color: '#b71c1c' },
+  { valor: 1, label: 'No aplica', color: '#d9d9d9' },
+  { valor: 2, label: 'Bajo', color: '#b69054' },
+  { valor: 3, label: 'Medio', color: '#b69054' },
+  { valor: 4, label: 'Alto', color: '#8b1e1e' },
+  { valor: 5, label: 'Crítico', color: '#8b1e1e' },
 ];
 
 function getResultado(total) {
-  if (total >= 25) return { texto: 'PRIORIDAD MÁXIMA — Iniciar plan de acción inmediatamente', color: '#b71c1c', bg: '#ffebee', icon: AlertTriangle };
-  if (total >= 20) return { texto: 'PRIORIDAD ALTA — Se recomienda fuertemente iniciar SARA', color: '#e65100', bg: '#fff3e0', icon: Target };
-  if (total >= 15) return { texto: 'PRIORIDAD MEDIA — Evaluar viabilidad de intervención SARA', color: '#f59e0b', bg: '#fffde7', icon: BarChart3 };
-  if (total >= 10) return { texto: 'PRIORIDAD BAJA — Monitorear y considerar acciones preventivas', color: '#2e7d32', bg: '#e8f5e9', icon: Shield };
+  if (total >= 25) return { texto: 'PRIORIDAD MÁXIMA — Iniciar plan de acción inmediatamente', color: '#8b1e1e', bg: '#ffffff', icon: AlertTriangle };
+  if (total >= 20) return { texto: 'PRIORIDAD ALTA — Se recomienda fuertemente iniciar SARA', color: '#8b1e1e', bg: '#ffffff', icon: Target };
+  if (total >= 15) return { texto: 'PRIORIDAD MEDIA — Evaluar viabilidad de intervención SARA', color: '#b69054', bg: '#ffffff', icon: BarChart3 };
+  if (total >= 10) return { texto: 'PRIORIDAD BAJA — Monitorear y considerar acciones preventivas', color: '#001a4d', bg: '#ffffff', icon: Shield };
   return { texto: 'INSUFICIENTE — No amerita intervención SARA en este momento', color: C.gray, bg: C.bg, icon: CheckCircle2 };
 }
 
@@ -166,7 +166,7 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
           {expandido ? <ChevronUp size={16} color={C.gray} /> : <ChevronDown size={16} color={C.gray} />}
         </button>
         {expandido && (
-          <button onClick={limpiar} style={{ background: 'none', border: '1.5px solid ' + C.darkBlue, borderRadius: 7, padding: '6px 14px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: C.darkBlue, fontSize: 14, fontWeight: 600 }}>
+          <button onClick={limpiar} style={{ background: 'none', border: '1.5px solid ' + C.darkBlue, borderRadius: 7, padding: '6px 14px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: C.darkBlue, fontSize: 16, fontWeight: 600 }}>
             <RefreshCw size={13} /> Limpiar
           </button>
         )}
@@ -180,13 +180,13 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
           <div style={{ background: C.white, borderRadius: 10, padding: 14, marginBottom: 14, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
               <div>
-                <label style={{ fontSize: 14, fontWeight: 600, color: C.darkBlue, display: 'block', marginBottom: 4 }}>Problema identificado</label>
+                <label style={{ fontSize: 16, fontWeight: 600, color: C.darkBlue, display: 'block', marginBottom: 4 }}>Problema identificado</label>
                 <input style={{ padding: '13px 14px', border: '1px solid ' + C.lightGray, borderRadius: 8, fontSize: 16, outline: 'none', fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' }}
                   placeholder="Ej: Robos a transeúnte en Col. Renacimiento entre 20:00-23:00 hrs"
                   value={problema} onChange={function(e) { setProblema(e.target.value); }} />
               </div>
               <div>
-                <label style={{ fontSize: 14, fontWeight: 600, color: C.darkBlue, display: 'block', marginBottom: 4 }}>Zona geográfica</label>
+                <label style={{ fontSize: 16, fontWeight: 600, color: C.darkBlue, display: 'block', marginBottom: 4 }}>Zona geográfica</label>
                 <input style={{ padding: '13px 14px', border: '1px solid ' + C.lightGray, borderRadius: 8, fontSize: 16, outline: 'none', fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' }}
                   placeholder="Ej: Acapulco, Sector Renacimiento"
                   value={zona} onChange={function(e) { setZona(e.target.value); }} />
@@ -208,12 +208,12 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
                           <span style={{ width: 28, height: 28, borderRadius: '50%', backgroundColor: cr.color, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700 }}>{cr.letra}</span>
                           <span style={{ fontSize: 16, fontWeight: 700, color: C.darkBlue }}>{cr.titulo}</span>
                         </div>
-                        <div style={{ fontSize: 15, color: C.darkBlue, fontWeight: 500, marginBottom: 4 }}>{cr.pregunta}</div>
-                        <div style={{ fontSize: 13, color: C.gray }}>{cr.descripcion}</div>
+                        <div style={{ fontSize: 16, color: C.darkBlue, fontWeight: 500, marginBottom: 4 }}>{cr.pregunta}</div>
+                        <div style={{ fontSize: 16, color: C.gray }}>{cr.descripcion}</div>
                       </div>
                       <div style={{ textAlign: 'center', minWidth: 60 }}>
                         <div style={{ fontSize: 28, fontWeight: 700, color: nivel.color }}>{score}</div>
-                        <div style={{ fontSize: 12, fontWeight: 600, color: nivel.color }}>{nivel.label}</div>
+                        <div style={{ fontSize: 16, fontWeight: 600, color: nivel.color }}>{nivel.label}</div>
                       </div>
                     </div>
 
@@ -222,7 +222,7 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
                       {NIVELES.filter(function(n) { return n.valor > 0; }).map(function(n) {
                         return (
                           <button key={n.valor} onClick={function() { setScores(function(p) { var u = {}; Object.assign(u, p); u[cr.key] = n.valor; return u; }); }}
-                            style={{ flex: 1, padding: '6px 4px', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 700,
+                            style={{ flex: 1, padding: '6px 4px', borderRadius: 6, cursor: 'pointer', fontSize: 16, fontWeight: 700,
                               border: score === n.valor ? '2px solid ' + n.color : '1px solid ' + C.lightGray,
                               background: score === n.valor ? n.color + '20' : C.white,
                               color: score === n.valor ? n.color : C.gray }}>
@@ -234,14 +234,14 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
 
                     {/* Indicadores */}
                     <button onClick={function() { toggleIndicadores(cr.key); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: C.gold, fontWeight: 600, padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, color: C.gold, fontWeight: 600, padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
                       {showIndicadores[cr.key] ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                       {showIndicadores[cr.key] ? 'Ocultar' : 'Ver'} indicadores de referencia
                     </button>
                     {showIndicadores[cr.key] && (
                       <div style={{ marginTop: 6, padding: 10, background: C.bg, borderRadius: 6 }}>
                         {cr.indicadores.map(function(ind, i) {
-                          return <div key={i} style={{ fontSize: 13, color: C.darkBlue, padding: '3px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          return <div key={i} style={{ fontSize: 16, color: C.darkBlue, padding: '3px 0', display: 'flex', alignItems: 'center', gap: 6 }}>
                             <span style={{ color: cr.color }}>•</span> {ind}
                           </div>;
                         })}
@@ -258,7 +258,7 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <resultado.icon size={22} color={resultado.color} />
-                <span style={{ fontSize: 15, fontWeight: 700, color: resultado.color }}>{resultado.texto}</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: resultado.color }}>{resultado.texto}</span>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 32, fontWeight: 700, color: resultado.color }}>{total}<span style={{ fontSize: 16, color: C.gray }}>/30</span></div>
@@ -276,15 +276,15 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
                 var s = scores[cr.key];
                 return (
                   <div key={cr.key} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, background: s > 0 ? cr.color + '15' : C.bg, border: '1px solid ' + (s > 0 ? cr.color + '30' : C.lightGray) }}>
-                    <span style={{ width: 18, height: 18, borderRadius: '50%', backgroundColor: cr.color, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>{cr.letra}</span>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: s > 0 ? cr.color : C.gray }}>{s}</span>
+                    <span style={{ width: 18, height: 18, borderRadius: '50%', backgroundColor: cr.color, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700 }}>{cr.letra}</span>
+                    <span style={{ fontSize: 16, fontWeight: 700, color: s > 0 ? cr.color : C.gray }}>{s}</span>
                   </div>
                 );
               })}
             </div>
 
             {problema && (
-              <div style={{ marginTop: 12, padding: 10, background: C.white, borderRadius: 8, fontSize: 14, color: C.darkBlue }}>
+              <div style={{ marginTop: 12, padding: 10, background: C.white, borderRadius: 8, fontSize: 16, color: C.darkBlue }}>
                 <strong>Problema evaluado:</strong> {problema}{zona ? ' — ' + zona : ''}
               </div>
             )}
@@ -294,7 +294,7 @@ export default function ChecklistCHEERS({ onIniciarProyecto }) {
                 <button onClick={iniciar} style={{ background: C.gold, color: C.white, border: 'none', borderRadius: 8, padding: '12px 22px', fontSize: 16, fontWeight: 700, cursor: 'pointer', minHeight: 44 }}>
                   Iniciar plan de acción con este análisis
                 </button>
-                <span style={{ fontSize: 14, color: C.gray }}>Abre el formulario de nuevo proyecto con estos datos ya llenos.</span>
+                <span style={{ fontSize: 16, color: C.gray }}>Abre el formulario de nuevo proyecto con estos datos ya llenos.</span>
               </div>
             )}
           </div>

@@ -13,7 +13,7 @@ import { Target, MapPin, Info } from 'lucide-react';
 
 const C = {
   navy: '#001a4d', gold: '#b69054', guinda: '#8b1e1e', white: '#ffffff',
-  gray: '#5a6478', border: '#d8dde8', bg: '#f4f6fb', lightGold: '#f5ede0',
+  gray: '#1a1a1a', border: '#d9d9d9', bg: '#f5f5f5', lightGold: '#f5ede0',
 };
 
 const MIN_CASOS = 4;
@@ -128,7 +128,7 @@ const textoRango = (f) => (f.desde && f.hasta ? 'del ' + ddmm(f.desde) + ' al ' 
 const fechaLarga = (d) => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 const km1 = (m) => (Math.round(m / 100) / 10).toFixed(1);
 
-const btn = { borderRadius: 7, padding: '10px 16px', fontSize: 14, fontWeight: 700, cursor: 'pointer', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' };
+const btn = { borderRadius: 7, padding: '10px 16px', fontSize: 16, fontWeight: 700, cursor: 'pointer', minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'center' };
 
 export default function ZonasAtencion({ puntos, seleccionada, onSeleccionar, onIniciarProyecto, onZonas, km: kmProp, onKm }) {
   // La distancia (1 o 2 km) puede controlarla el mapa, para que el color de los puntos use la misma regla que las zonas
@@ -192,7 +192,7 @@ export default function ZonasAtencion({ puntos, seleccionada, onSeleccionar, onI
           <Target size={19} /> Zonas de atención prioritaria
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 14, color: C.gray, fontWeight: 600 }}>Distancia:</span>
+          <span style={{ fontSize: 16, color: C.gray, fontWeight: 600 }}>Distancia:</span>
           {OPCIONES_KM.map((k) => (
             <button key={k} onClick={() => cambiarDistancia(k)}
               style={{ ...btn, padding: '8px 16px', background: km === k ? C.guinda : 'transparent', color: km === k ? C.white : C.guinda, border: '2px solid ' + C.guinda }}>
@@ -202,22 +202,22 @@ export default function ZonasAtencion({ puntos, seleccionada, onSeleccionar, onI
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, margin: '8px 0 12px', fontSize: 15, color: '#374151' }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, margin: '8px 0 12px', fontSize: 16, color: '#1a1a1a' }}>
         <span><strong>{MIN_CASOS}+ casos en 30 días</strong> a ≤ {km} km</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span style={{ color: C.gray, fontWeight: 600 }}>Periodo:</span>
           {[[30, '30 d'], [90, '90 d'], [0, 'Todo']].map(([d, t]) => (
             <button key={d} onClick={() => { setVentana(d); if (onSeleccionar) onSeleccionar(null); }} aria-pressed={ventana === d}
-              style={{ padding: '4px 12px', borderRadius: 14, fontSize: 14, fontWeight: 700, cursor: 'pointer', minHeight: 34, border: ventana === d ? '2px solid ' + C.guinda : '1.5px solid #d9d2c3', background: ventana === d ? C.guinda : '#fff', color: ventana === d ? '#fff' : C.gray }}>{t}</button>
+              style={{ padding: '4px 12px', borderRadius: 14, fontSize: 16, fontWeight: 700, cursor: 'pointer', minHeight: 34, border: ventana === d ? '2px solid ' + C.guinda : '1.5px solid #d9d9d9', background: ventana === d ? C.guinda : '#fff', color: ventana === d ? '#fff' : C.gray }}>{t}</button>
           ))}
         </span>
-        <button onClick={() => setVerInfo(!verInfo)} style={{ background: 'none', border: 'none', color: C.guinda, fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 4px', minHeight: 36 }}>
+        <button onClick={() => setVerInfo(!verInfo)} style={{ background: 'none', border: 'none', color: C.guinda, fontSize: 16, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 4px', minHeight: 36 }}>
           <Info size={15} /> {verInfo ? 'Ocultar' : '¿Cómo se calcula?'}
         </button>
       </div>
 
       {verInfo && (
-        <ul style={{ margin: '0 0 12px', padding: '10px 14px 10px 30px', background: C.bg, borderRadius: 8, fontSize: 14, color: C.gray, lineHeight: 1.6 }}>
+        <ul style={{ margin: '0 0 12px', padding: '10px 14px 10px 30px', background: C.bg, borderRadius: 8, fontSize: 16, color: C.gray, lineHeight: 1.6 }}>
           <li>Una zona agrupa {MIN_CASOS} o más homicidios a no más de {km} km uno de otro.</li>
           <li>Al menos {MIN_CASOS} deben haber ocurrido dentro de un mismo mes (30 días).</li>
           <li>Es un conteo, no una prueba estadística. {aislados} casos quedaron fuera de zonas.</li>
@@ -225,7 +225,7 @@ export default function ZonasAtencion({ puntos, seleccionada, onSeleccionar, onI
       )}
 
       {focos.length === 0 ? (
-        <div style={{ background: C.bg, border: '1.5px solid ' + C.border, borderRadius: 8, padding: 14, fontSize: 15, color: C.gray }}>
+        <div style={{ background: C.bg, border: '1.5px solid ' + C.border, borderRadius: 8, padding: 14, fontSize: 16, color: C.gray }}>
           Sin zonas prioritarias con este criterio{km === 1 ? '. Prueba con 2 km.' : '.'}
         </div>
       ) : (
@@ -233,13 +233,13 @@ export default function ZonasAtencion({ puntos, seleccionada, onSeleccionar, onI
           {focos.map((f, i) => {
             const activa = seleccionada === f.clave;
             return (
-              <div key={f.clave} style={{ border: '2px solid ' + (activa ? C.guinda : '#e6d9b8'), background: activa ? '#fbf1f1' : '#fbf3d9', borderRadius: 12, padding: 14, boxShadow: '0 2px 6px rgba(90,74,30,0.12)' }}>
+              <div key={f.clave} style={{ border: '2px solid ' + (activa ? C.guinda : '#d9d9d9'), background: activa ? '#ffffff' : '#ffffff', borderRadius: 12, padding: 14, boxShadow: '0 2px 6px rgba(90,74,30,0.12)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
                   <span style={{ fontSize: 17, fontWeight: 800, color: C.guinda }}>Zona {i + 1}</span>
-                  <span style={{ background: C.guinda, color: C.white, borderRadius: 14, padding: '3px 12px', fontSize: 14, fontWeight: 800, whiteSpace: 'nowrap' }}>{f.n} casos</span>
+                  <span style={{ background: C.guinda, color: C.white, borderRadius: 14, padding: '3px 12px', fontSize: 16, fontWeight: 800, whiteSpace: 'nowrap' }}>{f.n} casos</span>
                 </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#374151', marginTop: 6 }}>{textoSectoresVista(f)}</div>
-                <div style={{ fontSize: 14, color: C.gray, marginTop: 4 }}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: '#1a1a1a', marginTop: 6 }}>{textoSectoresVista(f)}</div>
+                <div style={{ fontSize: 16, color: C.gray, marginTop: 4 }}>
                   {textoRango(f)}{f.porSemana ? ' · ≈ ' + f.porSemana + ' por semana' : ''}
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
