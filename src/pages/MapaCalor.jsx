@@ -838,8 +838,6 @@ function CorteMensual({ mes, dolosos, pendientes, culposos, mesesHist, proyeccio
         {titulo('Para tener en cuenta')}
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.3 }}>
           <li>Culposos y no constitutivas se cuentan aparte: no entran a la cifra de dolosos.</li>
-          {pendViejos > 0 && <li>{pendViejos} {pendViejos === 1 ? 'muerte no constitutiva lleva' : 'muertes no constitutivas llevan'} más de 30 días en espera de necropsia.</li>}
-          {sinCasos.length > 0 && <li>Sin casos recientes (conviene revisar la captura): {sinCasos.map(function(s) { return s.sector; }).join(', ')}.</li>}
         </ul>
         <div style={{ marginTop: 8, fontSize: 16, color: '#1a1a1a' }}>Generado el {generado} · Sistema Ministerial FGE Guerrero · Cifras con base en lo capturado por los sectores</div>
         </div>
