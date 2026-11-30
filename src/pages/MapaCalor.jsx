@@ -103,6 +103,8 @@ export function contarCercanos(puntos, radioM) {
 // Las colonias/sectores del reporte regional pertenecen al municipio de Acapulco de Juárez,
 // salvo Coyuca de Benítez y San Marcos, que son municipios aparte. Se amplía cuando lleguen otras regiones.
 const MUNICIPIO_DE_SECTOR_APARTE = { 'coyuca de benítez': 'Coyuca de Benítez', 'coyuca de benitez': 'Coyuca de Benítez', 'san marcos': 'San Marcos' };
+// Habitantes por municipio (INEGI): Acapulco, Encuesta Intercensal 2025 (767,454); Coyuca de Benítez y San Marcos, Censo 2020 (cuando se publiquen sus cifras 2025, se actualizan aquí)
+const POBLACION_INEGI = { 'Acapulco de Juárez': 767454, 'Coyuca de Benítez': 73056, 'San Marcos': 50124 };
 function municipioDeSector(sector, region) {
   var k = String(sector || '').trim().toLowerCase();
   if (!k) return '';
@@ -733,19 +735,28 @@ function CorteMensual({ mes, dolosos, pendientes, culposos, mesesHist, proyeccio
   }
   var dos = function(x) { return String(x).padStart(2, '0'); };
   var generado = dos(ahora.getDate()) + '/' + dos(ahora.getMonth() + 1) + '/' + ahora.getFullYear() + ' a las ' + dos(ahora.getHours()) + ':' + dos(ahora.getMinutes());
-  var tdn = { padding: '1px 6px', textAlign: 'right', fontSize: 16, borderTop: '1px solid #d9d9d9' };
-  var cifra = function(num, etq, color, extra) { return (
-    <div style={{ flex: 1, textAlign: 'center', padding: '4px 4px', border: '1px solid #d9d9d9', borderRadius: 8 }}>
+  var tdn = { padding: '0 6px', textAlign: 'right', fontSize: 16, borderTop: '1px solid #d9d9d9' };
+  var cifra = function(num, etq, color, extra, peso) { return (
+    <div style={{ flex: peso || 1, textAlign: 'center', padding: '4px 4px', border: '1px solid #d9d9d9', borderRadius: 8 }}>
       <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.05, color: color }}>{num}</div>
       <div style={{ fontSize: 16, fontWeight: 700, color: '#1a1a1a' }}>{etq}</div>
       {extra}
     </div>
   ); };
-  var titulo = function(t) { return <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#001a4d', borderBottom: '3px solid #b69054', paddingBottom: 2, margin: '10px 0 6px' }}>{t}</div>; };
+  var titulo = function(t) { return <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase', color: '#001a4d', borderBottom: '3px solid #b69054', paddingBottom: 1, margin: '7px 0 4px' }}>{t}</div>; };
   var MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   var fechaLarga = ahora.getDate() + ' de ' + MESES_L[ahora.getMonth()] + ' de ' + ahora.getFullYear();
   var claveHoy = ahora.getFullYear() + '-' + dos(ahora.getMonth() + 1);
   var mesAbierto = mes === claveHoy && ahora.getDate() < diasDelMes(mes);
+  var ini12 = sumarMes(mes, -11);
+  var tiene12 = mesesHist.some(function(m) { return m.clave <= ini12; });
+  var porMun = {};
+  Object.keys(POBLACION_INEGI).forEach(function(k) { porMun[k] = { mes: 0, a12: 0 }; });
+  dolosos.forEach(function(p) { var r = porMun[p.municipio]; if (!r) return; var m = String(p.fecha || '').slice(0, 7); if (m === mes) r.mes++; if (m >= ini12 && m <= mes) r.a12++; });
+  var popTotal = 0, mesTotal = 0, a12Total = 0;
+  Object.keys(POBLACION_INEGI).forEach(function(k) { popTotal += POBLACION_INEGI[k]; mesTotal += porMun[k].mes; a12Total += porMun[k].a12; });
+  var tasa100 = function(n, pob) { return (n / pob * 100000).toFixed(1); };
+  var miles = function(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
   var cumplio = proyInicio ? (d.length >= proyInicio.lo && d.length <= proyInicio.hi) : null;
   var escala = proyInicio ? Math.max(proyInicio.hi, d.length, 1) * 1.08 : 1;
   return createPortal(
@@ -767,22 +778,26 @@ function CorteMensual({ mes, dolosos, pendientes, culposos, mesesHist, proyeccio
           <div>COORDINACIÓN GENERAL DE LA POLICÍA MINISTERIAL DEL ESTADO</div>
         </div>
         <div style={{ textAlign: 'right', fontSize: 16, marginTop: 2 }}><strong>ASUNTO:</strong> Corte mensual de homicidios · {mesLargo(mes)} · Región Acapulco</div>
-        <div style={{ textAlign: 'right', fontSize: 16, marginTop: 2 }}>Acapulco de Juárez, Guerrero, a {fechaLarga}</div>
-        <div style={{ textAlign: 'right', fontSize: 12, fontWeight: 700, marginTop: 2 }}>"2026, AÑO DE MARGARITA MAZA PARADA"</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 2 }}>
+          <span style={{ fontSize: 12, fontWeight: 700 }}>"2026, AÑO DE MARGARITA MAZA PARADA"</span>
+          <span style={{ fontSize: 16 }}>Acapulco de Juárez, Guerrero, a {fechaLarga}</span>
+        </div>
         <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
           {cifra(d.length, 'Homicidios dolosos', '#8b1e1e', (vsPrev !== null || vsAnio !== null) && (
-            <div style={{ fontSize: 16, color: '#1a1a1a', marginTop: 3 }}>
-              {vsPrev !== null && <div>{flecha(vsPrev)} por día vs {nombreMes(sumarMes(mes, -1)).split(' ')[0].toLowerCase()}</div>}
-              {vsAnio !== null && <div>{flecha(vsAnio)} vs {nombreMes(sumarMes(mes, -12)).toLowerCase()} ({ant.n})</div>}
+            <div style={{ fontSize: 16, color: '#1a1a1a', marginTop: 2, lineHeight: 1.2 }}>
+              <span>Por día: </span>
+              {vsPrev !== null && <span>{flecha(vsPrev)} vs {abrevMes(sumarMes(mes, -1)).toLowerCase()}</span>}
+              {vsPrev !== null && vsAnio !== null && <span> · </span>}
+              {vsAnio !== null && <span>{flecha(vsAnio)} vs {abrevMes(sumarMes(mes, -12)).toLowerCase()} {sumarMes(mes, -12).slice(2, 4)}</span>}
             </div>
-          ))}
+          ), 1.9)}
           {cifra(c.length, 'Homicidios culposos', '#001a4d')}
-          {cifra(n.length, 'No constitutivas de delito', '#1a1a1a')}
+          {cifra(n.length, 'No constitutivas', '#1a1a1a')}
         </div>
         {titulo('Por sector')}
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead><tr style={{ fontSize: 16, color: '#001a4d' }}>
-            <th style={{ textAlign: 'left', padding: '2px 6px' }}>Sector</th><th style={{ textAlign: 'right', padding: '2px 6px' }}>Dolosos</th><th style={{ textAlign: 'right', padding: '2px 6px' }}>Culposos</th><th style={{ textAlign: 'right', padding: '2px 6px' }}>No constitutivas</th>
+            <th style={{ textAlign: 'left', padding: '1px 6px' }}>Sector</th><th style={{ textAlign: 'right', padding: '2px 6px' }}>Dolosos</th><th style={{ textAlign: 'right', padding: '2px 6px' }}>Culposos</th><th style={{ textAlign: 'right', padding: '2px 6px' }}>No constitutivas</th>
           </tr></thead>
           <tbody>
             {filas.map(function(s) { var r = cuenta[s]; return <tr key={s}><td style={{ ...tdn, textAlign: 'left', fontWeight: 700 }}>{s}</td><td style={{ ...tdn, fontWeight: 700 }}>{r.d || ''}</td><td style={tdn}>{r.c || ''}</td><td style={tdn}>{r.n || ''}</td></tr>; })}
@@ -793,7 +808,7 @@ function CorteMensual({ mes, dolosos, pendientes, culposos, mesesHist, proyeccio
           <div style={{ flex: 1 }}>
             {titulo('Cómo')}
             {topMedios.length === 0 ? <div style={{ color: '#1a1a1a' }}>Sin homicidios dolosos en el mes.</div> : topMedios.map(function(m) { return (
-              <div key={m[0]} style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0', fontSize: 16 }}><span>{m[0]}</span><strong>{m[1]} · {Math.round(m[1] / d.length * 100)}%</strong></div>
+              <div key={m[0]} style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0', fontSize: 16 }}><span>{m[0]}</span><strong>{m[1]} · {Math.round(m[1] / d.length * 100)}%</strong></div>
             ); })}
           </div>
           <div style={{ flex: 1 }}>
@@ -811,12 +826,12 @@ function CorteMensual({ mes, dolosos, pendientes, culposos, mesesHist, proyeccio
         </div>
         {proyInicio && (<div>
           {titulo('Proyección de ' + mesLargo(mes).split(' ')[0] + ': ' + (cumplio ? 'se cumplió' : 'fuera del rango'))}
-          <div style={{ border: '2px solid ' + (cumplio ? '#001a4d' : '#8b1e1e'), borderRadius: 8, padding: '8px 14px' }}>
+          <div style={{ border: '2px solid ' + (cumplio ? '#001a4d' : '#8b1e1e'), borderRadius: 8, padding: '4px 14px' }}>
             <div style={{ fontSize: 16, fontWeight: 700 }}>
               Al iniciar el mes se esperaban entre <strong>{proyInicio.lo}</strong> y <strong>{proyInicio.hi}</strong> homicidios dolosos (lo más probable: <strong>{proyInicio.mu}</strong>).{' '}
               {mesAbierto ? 'Al corte del ' + ahora.getDate() + ' de ' + MESES_L[ahora.getMonth()] : 'Al cierre del mes'} {mesAbierto ? 'van' : 'hubo'} <strong>{d.length}</strong>: <strong style={{ color: cumplio ? '#001a4d' : '#8b1e1e' }}>{cumplio ? 'dentro del rango esperado' : 'fuera del rango esperado'}</strong>.
             </div>
-            <div style={{ position: 'relative', height: 26, marginTop: 8 }}>
+            <div style={{ position: 'relative', height: 26, marginTop: 4 }}>
               <div style={{ position: 'absolute', top: 8, left: 0, right: 0, height: 10, background: '#f5f5f5', borderRadius: 5 }} />
               <div style={{ position: 'absolute', top: 8, height: 10, left: (proyInicio.lo / escala * 100) + '%', width: ((proyInicio.hi - proyInicio.lo) / escala * 100) + '%', background: '#b69054', borderRadius: 5 }} />
               <div style={{ position: 'absolute', top: 3, height: 20, width: 3, left: (proyInicio.mu / escala * 100) + '%', background: '#001a4d' }} />
@@ -831,15 +846,30 @@ function CorteMensual({ mes, dolosos, pendientes, culposos, mesesHist, proyeccio
             {pr.t === 'cierre'
               ? <span><strong style={{ textTransform: 'capitalize' }}>{mesLargo(sig)}</strong> cerraría con entre <strong>{pr.lo}</strong> y <strong>{pr.hi}</strong> homicidios dolosos (lo más probable: <strong>{pr.mu} homicidios dolosos</strong>); lleva {pr.lleva} en {pr.dias} días.</span>
               : <span><strong style={{ textTransform: 'capitalize' }}>{mesLargo(sig)}</strong>: entre <strong>{pr.lo}</strong> y <strong>{pr.hi}</strong> homicidios dolosos (lo más probable: <strong>{pr.mu} homicidios dolosos</strong>).</span>}
-            {proyeccion.respaldo && proyeccion.respaldo.de > 0 && <div style={{ fontSize: 16.5, marginTop: 3 }}><strong>Margen de error:</strong> en los últimos {proyeccion.respaldo.de} meses el rango acertó en {proyeccion.respaldo.cubiertos} de {proyeccion.respaldo.de}; error promedio de unos {Math.max(1, Math.round(proyeccion.respaldo.mae))} homicidios al mes.</div>}
-            <div style={{ color: '#1a1a1a', fontSize: 16, marginTop: 2 }}>Modelo estadístico (rango del 80 %): referencia, no una meta.</div>
+            {' '}{proyeccion.respaldo && proyeccion.respaldo.de > 0 ? <span>El rango acertó en {proyeccion.respaldo.cubiertos} de los últimos {proyeccion.respaldo.de} meses (error ≈ {Math.max(1, Math.round(proyeccion.respaldo.mae))} al mes). </span> : null}<span>Modelo estadístico (80 %): referencia, no una meta.</span>
           </div>
         </div>)}
-        {titulo('Para tener en cuenta')}
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.3 }}>
-          <li>Culposos y no constitutivas se cuentan aparte: no entran a la cifra de dolosos.</li>
-        </ul>
-        <div style={{ marginTop: 8, fontSize: 16, color: '#1a1a1a' }}>Generado el {generado} · Sistema Ministerial FGE Guerrero · Cifras con base en lo capturado por los sectores</div>
+        {tiene12 && (<div>
+          {titulo('Tasa de homicidios dolosos por cada 100 mil habitantes')}
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 16 }}>
+            <thead><tr style={{ background: '#001a4d', color: '#ffffff' }}>
+              <th style={{ padding: '1px 6px', textAlign: 'left' }}>Municipio</th>
+              <th style={{ padding: '1px 6px', textAlign: 'right' }}>Habitantes</th>
+              <th style={{ padding: '1px 6px', textAlign: 'right' }}>Dolosos {abrevMes(mes).toLowerCase()}</th>
+              <th style={{ padding: '1px 6px', textAlign: 'right' }}>Dolosos {abrevMes(ini12).toLowerCase()} {ini12.slice(2, 4)}–{abrevMes(mes).toLowerCase()} {mes.slice(2, 4)}</th>
+              <th style={{ padding: '1px 6px', textAlign: 'right' }}>Tasa</th>
+            </tr></thead>
+            <tbody>
+              {Object.keys(POBLACION_INEGI).map(function(k) { return (
+                <tr key={k}><td style={{ ...tdn, textAlign: 'left', fontWeight: 700 }}>{k}</td><td style={tdn}>{miles(POBLACION_INEGI[k])}</td><td style={tdn}>{porMun[k].mes}</td><td style={tdn}>{porMun[k].a12}</td><td style={{ ...tdn, fontWeight: 700 }}>{tasa100(porMun[k].a12, POBLACION_INEGI[k])}</td></tr>
+              ); })}
+              <tr style={{ borderTop: '2px solid #b69054' }}><td style={{ ...tdn, textAlign: 'left', fontWeight: 700 }}>Total</td><td style={{ ...tdn, fontWeight: 700 }}>{miles(popTotal)}</td><td style={{ ...tdn, fontWeight: 700 }}>{mesTotal}</td><td style={{ ...tdn, fontWeight: 700 }}>{a12Total}</td><td style={{ ...tdn, fontWeight: 700 }}>{tasa100(a12Total, popTotal)}</td></tr>
+            </tbody>
+          </table>
+          <div style={{ fontSize: 16, marginTop: 2, fontWeight: 700 }}>Fórmula: tasa = (homicidios dolosos de los últimos 12 meses ÷ habitantes) × 100,000</div>
+          <div style={{ fontSize: 16, marginTop: 2 }}>Población: INEGI, Encuesta Intercensal 2025 (Acapulco) y Censo 2020 (Coyuca y San Marcos).</div>
+        </div>)}
+        <div style={{ marginTop: 6, fontSize: 16, color: '#1a1a1a', lineHeight: 1.25 }}>Culposos y no constitutivas no entran a dolosos. Cifras capturadas por los sectores.<br />Generado el {generado} · Sistema Ministerial FGE Guerrero</div>
         </div>
         <div style={{ padding: '0 36px 10px', textAlign: 'center' }}>
           <img src="/membrete-pie.jpg" alt="" style={{ width: '100%', height: 14, display: 'block', marginBottom: 4 }} />
